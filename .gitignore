@@ -25,3 +25,4 @@ credentials
 packer_cache/
 tfplan
 packer-manifest.json
+packer-manifest.json

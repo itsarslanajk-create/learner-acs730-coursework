@@ -1,0 +1,2 @@
+clock: launch command issued -> first HTTP 200 from http://54.234.238.50/
+converge-on-boot: 244 seconds
