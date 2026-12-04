@@ -1,0 +1,75 @@
+name: assignment2-deploy
+
+on:
+  push:
+    paths: ['assignment2/**', '.github/workflows/assignment2-deploy.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      AWS_REGION: us-east-1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Ansible, the AWS collections and boto3
+        run: |
+          python3 -m pip install --quiet "ansible-core>=2.16" boto3 botocore
+          ansible-galaxy collection install amazon.aws
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.3
+          terraform_wrapper: false
+
+      # Option B: a fresh key pair for this run only. The private half
+      # never leaves the runner; the public half is imported under a
+      # unique name. SSH is opened to this runner's /32 only.
+      - name: Create per-run key pair and find the runner's IP
+        run: |
+          KEY_NAME="a2-gha-${{ github.run_id }}-${{ github.run_attempt }}"
+          ssh-keygen -t ed25519 -f "$RUNNER_TEMP/a2key" -N "" -C "$KEY_NAME"
+          aws ec2 import-key-pair --key-name "$KEY_NAME" --public-key-material "fileb://$RUNNER_TEMP/a2key.pub"
+          echo "KEY_NAME=$KEY_NAME" >> "$GITHUB_ENV"
+          echo "A2_SSH_KEY=$RUNNER_TEMP/a2key" >> "$GITHUB_ENV"
+          echo "RUNNER_CIDR=$(curl -s https://checkip.amazonaws.com)/32" >> "$GITHUB_ENV"
+
+      - name: terraform init
+        working-directory: assignment2/terraform
+        run: terraform init -input=false
+
+      - name: terraform apply
+        working-directory: assignment2/terraform
+        run: terraform apply -input=false -auto-approve -var "ssh_key_name=$KEY_NAME" -var "ssh_cidr=$RUNNER_CIDR"
+
+      # THE GRADED STEP: immediately after terraform apply.
+      - name: Converge the instances with Ansible
+        working-directory: assignment2/ansible
+        run: |
+          for i in $(seq 1 30); do
+            ansible role_web -m ansible.builtin.ping && break
+            echo "waiting for SSH on the new instances ($i/30)"; sleep 10
+          done
+          ansible-playbook site.yml -l role_web
+
+      # Session-scoped lab: nothing is left running after the run.
+      - name: terraform destroy
+        if: always()
+        working-directory: assignment2/terraform
+        run: terraform destroy -input=false -auto-approve -var "ssh_key_name=$KEY_NAME" -var "ssh_cidr=$RUNNER_CIDR"
+
+      # Runs even on failure: no key outlives its run.
+      - name: Delete the per-run key pair
+        if: always()
+        run: aws ec2 delete-key-pair --key-name "$KEY_NAME"
