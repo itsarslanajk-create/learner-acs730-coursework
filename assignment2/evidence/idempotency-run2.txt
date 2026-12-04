@@ -1,0 +1,40 @@
+[WARNING]: Collection amazon.aws does not support Ansible version 2.15.3
+[DEPRECATION WARNING]: The 'tags' host variable is deprecated. Use 'ec2_tags' 
+instead. This feature will be removed from amazon.aws in a release after 
+2026-12-01. Deprecation warnings can be disabled by setting 
+deprecation_warnings=False in ansible.cfg.
+
+PLAY [Configure the Assignment 2 web servers] **********************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [i-0162e7b144bbf4760]
+ok: [i-0ab82e9db56f9f040]
+
+TASK [webserver : Install the packages the web server needs] *******************
+ok: [i-0162e7b144bbf4760]
+ok: [i-0ab82e9db56f9f040]
+
+TASK [webserver : Create the unprivileged service account] *********************
+ok: [i-0162e7b144bbf4760]
+ok: [i-0ab82e9db56f9f040]
+
+TASK [webserver : Create the application directory] ****************************
+ok: [i-0162e7b144bbf4760]
+ok: [i-0ab82e9db56f9f040]
+
+TASK [webserver : Render the landing page from a template] *********************
+ok: [i-0162e7b144bbf4760]
+ok: [i-0ab82e9db56f9f040]
+
+TASK [webserver : Install the systemd unit from a template] ********************
+ok: [i-0162e7b144bbf4760]
+ok: [i-0ab82e9db56f9f040]
+
+TASK [webserver : Enable the service and make sure it is running] **************
+ok: [i-0162e7b144bbf4760]
+ok: [i-0ab82e9db56f9f040]
+
+PLAY RECAP *********************************************************************
+i-0162e7b144bbf4760        : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+i-0ab82e9db56f9f040        : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
