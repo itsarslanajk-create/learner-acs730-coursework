@@ -1,0 +1,58 @@
+{
+    "Images": [
+        {
+            "PlatformDetails": "Linux/UNIX",
+            "UsageOperation": "RunInstances",
+            "BlockDeviceMappings": [
+                {
+                    "Ebs": {
+                        "DeleteOnTermination": true,
+                        "Iops": 3000,
+                        "SnapshotId": "snap-067a730f7f8b57255",
+                        "VolumeSize": 8,
+                        "VolumeType": "gp3",
+                        "Throughput": 125,
+                        "Encrypted": false
+                    },
+                    "DeviceName": "/dev/xvda"
+                }
+            ],
+            "EnaSupport": true,
+            "Hypervisor": "xen",
+            "Name": "a2-golden-web-20261204-060422",
+            "RootDeviceName": "/dev/xvda",
+            "RootDeviceType": "ebs",
+            "SriovNetSupport": "simple",
+            "Tags": [
+                {
+                    "Key": "Assignment",
+                    "Value": "assignment2"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "a2-golden-web-20261204-060422"
+                },
+                {
+                    "Key": "Course",
+                    "Value": "ACS730"
+                }
+            ],
+            "VirtualizationType": "hvm",
+            "BootMode": "uefi-preferred",
+            "ImdsSupport": "v2.0",
+            "SourceInstanceId": "i-0fce6464be118abec",
+            "DeregistrationProtection": "disabled",
+            "SourceImageId": "ami-02771ddfb8e749b97",
+            "SourceImageRegion": "us-east-1",
+            "FreeTierEligible": true,
+            "ImageId": "ami-016a1989081822c61",
+            "ImageLocation": "073376610117/a2-golden-web-20261204-060422",
+            "State": "available",
+            "OwnerId": "073376610117",
+            "CreationDate": "2026-12-04T06:07:57.000Z",
+            "Public": false,
+            "Architecture": "x86_64",
+            "ImageType": "machine"
+        }
+    ]
+}

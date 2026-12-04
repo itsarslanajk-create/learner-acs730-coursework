@@ -1,0 +1,2 @@
+clock: launch command issued -> first HTTP 200 from http://3.208.8.20/
+golden-ami: 24 seconds
