@@ -1,0 +1,22 @@
+#Asks AWS for the host list at start of every run.
+
+plugin: amazon.aws.aws_ec2
+
+regions:
+  - us-east-1
+
+filters:
+  "tag:Assignment": assignment2
+  instance-state-name: running
+
+hostnames:
+  - instance-id
+
+#connect to each host over SSH at its public IP 
+compose:
+  ansible_host: public_ip_address
+
+keyed_groups:
+  - key: ec2_tags.Role
+    prefix: role
+    separator: "_"
