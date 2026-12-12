@@ -35,7 +35,7 @@
 
 ### B – PR touching lab7/, not merged
 - Predicted: only lab7-ci runs, on a GitHub-hosted runner.
-- Saw: FROM_PR_CHECKS
+- Saw: no lab7-deploy run (deploy triggers only on push to main), so that part held. But not only lab7-ci: lab4-ci and Midterm Practice CI also ran, because they have no paths filter and run on every PR. All ran on GitHub-hosted runners.
 
 ## Questions
 ### Q1 Why pin tool versions?
