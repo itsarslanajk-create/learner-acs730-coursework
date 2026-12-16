@@ -1,0 +1,7 @@
+---
+# Overridden by the pipeline with -e on every deploy.
+api_host: 127.0.0.1
+api_port: 30080
+env_name: dev
+build_tag: manual
+site_title: "ACS730 Final Project"

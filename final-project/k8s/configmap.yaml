@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: final-api-config
+  namespace: final
+data:
+  APP_ENV: "dev"
+  APP_GREETING: "Hello from the ACS730 final project API"

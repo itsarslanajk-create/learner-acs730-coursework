@@ -1,0 +1,13 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: final
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      # 0.0.0.0, not 127.0.0.1: the frontend VM must reach the API. Who can
+      # actually connect is decided by the workstation's security group,
+      # where Terraform opens 30080 to the frontend VM's /32 only.
+      - containerPort: 30080
+        hostPort: 30080
+        listenAddress: "0.0.0.0"
+        protocol: TCP

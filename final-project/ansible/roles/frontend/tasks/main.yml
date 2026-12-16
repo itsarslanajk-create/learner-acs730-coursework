@@ -1,0 +1,44 @@
+---
+- name: Install nginx
+  ansible.builtin.dnf:
+    name: nginx
+    state: present
+
+- name: Render the frontend server block (proxies /api/ to the API)
+  ansible.builtin.template:
+    src: frontend.conf.j2
+    dest: /etc/nginx/conf.d/frontend.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Render the landing page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /usr/share/nginx/html/index.html
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Check the nginx configuration before it is used
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Enable nginx and make sure it is running
+  ansible.builtin.systemd:
+    name: nginx
+    enabled: true
+    state: started
+
+- name: Apply any pending reload now, before the health check
+  ansible.builtin.meta: flush_handlers
+
+- name: Frontend answers on its own health endpoint
+  ansible.builtin.uri:
+    url: http://localhost/healthz
+    status_code: 200
+  register: frontend_health
+  retries: 5
+  delay: 2
+  until: frontend_health.status == 200

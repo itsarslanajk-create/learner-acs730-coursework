@@ -1,0 +1,145 @@
+name: final-project
+
+on:
+  pull_request:
+    paths: ['final-project/**', '.github/workflows/final-project.yml']
+  push:
+    branches: [main]
+    paths: ['final-project/**', '.github/workflows/final-project.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Same job id as lab8-policy, so the required "tfsec" status check on main
+  # is satisfied (or blocked) by this scan on final-project pull requests.
+  tfsec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tfsec 1.28.14
+        run: |
+          curl -sSfL --retry 5 -o /tmp/tfsec \
+            https://github.com/aquasecurity/tfsec/releases/download/v1.28.14/tfsec-linux-amd64
+          sudo install -m 0755 /tmp/tfsec /usr/local/bin/tfsec
+
+      - name: Scan final-project at HIGH and above
+        run: tfsec final-project/terraform --minimum-severity HIGH --no-color
+
+  # No AWS credentials here either: structure checks only.
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.3
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive final-project/terraform
+
+      - name: terraform validate, each environment
+        run: |
+          for env in dev prod; do
+            terraform -chdir=final-project/terraform/$env init -backend=false -input=false >/dev/null
+            terraform -chdir=final-project/terraform/$env validate
+          done
+
+      - name: kubeconform
+        run: |
+          curl -sSfL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz -C /tmp
+          /tmp/kubeconform -strict -summary final-project/k8s/
+
+      - name: ansible syntax check
+        working-directory: final-project/ansible
+        run: |
+          pip install --quiet "ansible-core>=2.15,<2.18"
+          ansible-playbook -i inventory/example.ini site.yml --syntax-check
+
+  # Merge to main only, never pull_request: this job runs on the self-hosted
+  # runner on my workstation. AWS access comes from that instance's profile
+  # (LabRole) -- there are no AWS secrets in this repository.
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: [tfsec, validate]
+    runs-on: self-hosted
+    concurrency:
+      group: final-project-deploy
+      cancel-in-progress: false
+    env:
+      AWS_REGION: us-east-1
+      TF_DIR: final-project/terraform/dev
+      CLUSTER: final
+      NS: final
+      KUBECONFIG: /home/ec2-user/.kube/final-deployer.conf
+      SSH_KEY: /home/ec2-user/.ssh/final-project
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Who am I, and where does the API live
+        run: |
+          aws sts get-caller-identity --query Arn --output text
+          TOKEN=$(curl -sS -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+          md() { curl -sS -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/meta-data/$1"; }
+          WS_IP=$(md public-ipv4)
+          WS_ID=$(md instance-id)
+          WS_SG=$(aws ec2 describe-instances --instance-ids "$WS_ID" \
+            --query 'Reservations[0].Instances[0].SecurityGroups[0].GroupId' --output text)
+          echo "WS_IP=$WS_IP" >> "$GITHUB_ENV"
+          echo "WS_SG=$WS_SG" >> "$GITHUB_ENV"
+          echo "TAG=sha-${GITHUB_SHA::12}" >> "$GITHUB_ENV"
+          echo "workstation $WS_ID $WS_IP $WS_SG"
+
+      - name: Terraform apply (dev)
+        run: |
+          terraform -chdir="$TF_DIR" init -input=false
+          terraform -chdir="$TF_DIR" apply -input=false -auto-approve \
+            -var "admin_cidr=$WS_IP/32" \
+            -var "ssh_public_key=$(cat "$SSH_KEY.pub")" \
+            -var "api_sg_id=$WS_SG"
+          echo "VM_IP=$(terraform -chdir="$TF_DIR" output -raw web_public_ip)" >> "$GITHUB_ENV"
+
+      - name: Build the API image
+        run: docker build --build-arg APP_VERSION="$TAG" -t "final-api:$TAG" final-project/api
+
+      - name: Load the image into the kind cluster
+        run: kind load docker-image "final-api:$TAG" --name "$CLUSTER"
+
+      - name: Apply the manifests at this build
+        run: |
+          kubectl apply -f final-project/k8s/configmap.yaml -f final-project/k8s/service.yaml
+          sed "s|final-api:IMAGE_TAG|final-api:$TAG|" final-project/k8s/deployment.yaml | kubectl apply -f -
+
+      - name: Wait for the rollout, and fail the job if it does not finish
+        run: kubectl -n "$NS" rollout status deployment/final-api --timeout=120s
+
+      - name: Smoke test the API on the workstation
+        run: curl -fsS --retry 5 --retry-delay 2 http://localhost:30080/healthz
+
+      - name: Configure the frontend VM with Ansible
+        working-directory: final-project/ansible
+        run: |
+          printf '[frontend]\n%s\n' "$VM_IP" > inventory/hosts.ini
+          for i in $(seq 1 30); do
+            ansible -i inventory/hosts.ini frontend -m ansible.builtin.ping --private-key "$SSH_KEY" && break
+            echo "waiting for SSH on $VM_IP ($i/30)"; sleep 10
+          done
+          ansible-playbook -i inventory/hosts.ini site.yml --private-key "$SSH_KEY" \
+            -e "api_host=$WS_IP" -e "build_tag=$TAG" -e "env_name=dev"
+
+      - name: End-to-end smoke test, frontend to API
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS "http://$VM_IP/api/healthz"; then echo; exit 0; fi
+            sleep 3
+          done
+          echo "frontend could not reach the API"; exit 1
+
+      - name: What is running now
+        if: always()
+        run: |
+          kubectl -n "$NS" get deployment,pods -o wide || true
+          echo "Frontend: http://$VM_IP/  (build $TAG)" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,7 @@
+---
+- name: Configure the frontend VM
+  hosts: frontend
+  become: true
+
+  roles:
+    - frontend
