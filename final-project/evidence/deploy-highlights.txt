@@ -1,0 +1,9 @@
+deploy	Who am I, and where does the API live	2026-12-16T05:46:22.8909622Z arn:aws:sts::073376610117:assumed-role/LabRole/i-04239dc301dd3e622
+deploy	Terraform apply (dev)	2026-12-16T05:46:47.7555783Z Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+deploy	Wait for the rollout, and fail the job if it does not finish	2026-12-16T05:47:06.8281438Z deployment "final-api" successfully rolled out
+deploy	Smoke test the API on the workstation	2026-12-16T05:47:06.8525903Z {"status":"ok","version":"sha-c635230d3833"}
+deploy	Configure the frontend VM with Ansible	2026-12-16T05:47:48.1656655Z PLAY RECAP *********************************************************************
+deploy	Configure the frontend VM with Ansible	2026-12-16T05:47:48.1658635Z 54.90.70.199               : ok=8    changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+deploy	End-to-end smoke test, frontend to API	2026-12-16T05:47:48.3029599Z {"status":"ok","version":"sha-c635230d3833"}
+deploy	What is running now	2026-12-16T05:47:48.3082074Z ^[[36;1mecho "Frontend: http://$VM_IP/  (build $TAG)" | tee -a "$GITHUB_STEP_SUMMARY"^[[0m
+deploy	What is running now	2026-12-16T05:47:48.3929257Z Frontend: http://54.90.70.199/  (build sha-c635230d3833)
