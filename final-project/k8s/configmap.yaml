@@ -5,4 +5,4 @@ metadata:
   namespace: final
 data:
   APP_ENV: "dev"
-  APP_GREETING: "Hello from the ACS730 final project API"
+  APP_GREETING: "Hello from the live demo"
