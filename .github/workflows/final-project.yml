@@ -117,7 +117,7 @@ jobs:
         run: kubectl -n "$NS" rollout status deployment/final-api --timeout=120s
 
       - name: Smoke test the API on the workstation
-        run: curl -fsS --retry 5 --retry-delay 2 http://localhost:30080/healthz
+        run: curl -fsS --retry 10 --retry-delay 3 --retry-all-errors http://localhost:30080/healthz
 
       - name: Configure the frontend VM with Ansible
         working-directory: final-project/ansible
