@@ -1,0 +1,10 @@
+tfsec	fail	9s	https://github.com/itsarslanajk-create/learner-acs730-coursework/actions/runs/49706131237/job/153115121703	
+build	pass	19s	https://github.com/itsarslanajk-create/learner-acs730-coursework/actions/runs/49706131089/job/153115200422	
+build	pass	11s	https://github.com/itsarslanajk-create/learner-acs730-coursework/actions/runs/49706131231/job/153115207612	
+image / build	pass	16s	https://github.com/itsarslanajk-create/learner-acs730-coursework/actions/runs/49706131089/job/153115491854	
+lint	pass	9s	https://github.com/itsarslanajk-create/learner-acs730-coursework/actions/runs/49706131231/job/153115120759	
+report	pass	2s	https://github.com/itsarslanajk-create/learner-acs730-coursework/actions/runs/49706131089/job/153115642469	
+smoke	pass	16s	https://github.com/itsarslanajk-create/learner-acs730-coursework/actions/runs/49706131089/job/153115350213	
+summary	pass	2s	https://github.com/itsarslanajk-create/learner-acs730-coursework/actions/runs/49706131089/job/153115642481	
+test (3.11)	pass	8s	https://github.com/itsarslanajk-create/learner-acs730-coursework/actions/runs/49706131089/job/153115121184	
+test (3.12)	pass	7s	https://github.com/itsarslanajk-create/learner-acs730-coursework/actions/runs/49706131089/job/153115122107	
