@@ -1,5 +1,3 @@
 # Final Project
 
-Instructions for this section will be provided in class and on Blackboard when we reach it.
-
-Put your work for Final Project in this folder.
+The report is in [REPORT.md](REPORT.md). Demo video: https://drive.google.com/file/d/1Tc43ZpWBcUNLeEnInWHlOjGo9mp4d-4H/view?usp=drive_link

@@ -1,7 +1,7 @@
 # ACS730 Final Project Report
 
 ## Demo video
-LINK_TOMORROW
+https://drive.google.com/file/d/1Tc43ZpWBcUNLeEnInWHlOjGo9mp4d-4H/view?usp=drive_link
 
 ## Architecture overview
 
