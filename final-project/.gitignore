@@ -1,0 +1,5 @@
+# Written by the pipeline at deploy time from the Terraform output.
+ansible/inventory/hosts.ini
+**/.terraform/
+*.tfstate
+*.tfstate.*
