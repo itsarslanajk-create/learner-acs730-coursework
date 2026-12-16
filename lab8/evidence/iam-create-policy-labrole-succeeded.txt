@@ -1,0 +1,26 @@
+{
+    "Policy": {
+        "PolicyName": "acs730-lab8-deploy",
+        "PolicyId": "ANPARCFMWG5CYUYXX4ZCX",
+        "Arn": "arn:aws:iam::073376610117:policy/acs730-lab8-deploy",
+        "Path": "/",
+        "DefaultVersionId": "v1",
+        "AttachmentCount": 0,
+        "PermissionsBoundaryUsageCount": 0,
+        "IsAttachable": true,
+        "CreateDate": "2026-12-16T03:11:29+00:00",
+        "UpdateDate": "2026-12-16T03:11:29+00:00"
+    }
+}
+
+Wed Dec 16 03:11:29 UTC 2026
+{
+    "UserId": "AROARCFMWG5CUGJFGXBCZ:i-04239dc301dd3e622",
+    "Account": "073376610117",
+    "Arn": "arn:aws:sts::073376610117:assumed-role/LabRole/i-04239dc301dd3e622"
+}
+
+== after cleanup:
+Wed Dec 16 03:13:49 UTC 2026
+
+An error occurred (NoSuchEntity) when calling the GetPolicy operation: Policy arn:aws:iam::073376610117:policy/acs730-lab8-deploy was not found.
