@@ -1,0 +1,2 @@
+iam:CreatePolicy	explicitDeny
+ec2:RunInstances	allowed

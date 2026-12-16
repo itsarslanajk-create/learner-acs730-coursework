@@ -1,0 +1,22 @@
+# Same create-policy call as LabRole, run in AWS CloudShell (console identity = voclabs)
+~ $ aws iam create-policy --policy-name acs730-lab8-deploy --policy-document file://p.json
+{
+    "Policy": {
+        "PolicyName": "acs730-lab8-deploy",
+        "PolicyId": "ANPARCFMWG5CX5YTPGQPH",
+        "Arn": "arn:aws:iam::073376610117:policy/acs730-lab8-deploy",
+        "Path": "/",
+        "DefaultVersionId": "v1",
+        "AttachmentCount": 0,
+        "PermissionsBoundaryUsageCount": 0,
+        "IsAttachable": true,
+        "CreateDate": "2026-12-16T03:15:26+00:00",
+        "UpdateDate": "2026-12-16T03:15:26+00:00"
+    }
+}
+~ $ aws sts get-caller-identity --query Arn --output text
+arn:aws:sts::073376610117:assumed-role/voclabs/<session-redacted>
+~ $ aws iam delete-policy --policy-arn arn:aws:iam::073376610117:policy/acs730-lab8-deploy && echo "policy deleted"
+policy deleted
+~ $ aws iam get-policy --policy-arn arn:aws:iam::073376610117:policy/acs730-lab8-deploy 2>&1 | tail -1
+aws: [ERROR]: An error occurred (NoSuchEntity) when calling the GetPolicy operation: Policy arn:aws:iam::073376610117:policy/acs730-lab8-deploy was not found.
